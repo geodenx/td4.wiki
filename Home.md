@@ -1,14 +1,16 @@
 # Porting TD4 to CPLD
-毎日コミュニケーションズ『CPUの創り方』の中で製作される TD4 (Toriaezu Dousasurudakeno 4bit-CPU) をCPLDで実装しました。
+毎日コミュニケーションズ『CPUの創り方』の中で製作される TD4 (Toriaezu Dousasurudakeno 4bit-CPU) を CPLD で実装しました。  
 CPLD は DesignWave 2003年1月号の付録である Altera EPM7256ATC100-10 を利用しました。
-『CPUの創り方』では、汎用ロジック IC (74HC*) を用いて TD4 を作っていきます。
-74* で作ると半田付けが面倒なのでCPLDという選択をしました。
-74*で作る雰囲気を味わうために、74* のlibraryを組み合わせて回路図を書き、合成させようと試みました。
+
+『CPUの創り方』では、汎用ロジック IC (74HC) を用いて TD4 を作っていきます。
+74 で作ると半田付けが面倒なので CPLD という選択をしました。
+74 で作る雰囲気を味わうために、74 のライブラリを組み合わせて回路図を書き、合成させようと試みました。
 しかし、マウスで回路図すべてを描くのは骨が折れるので、結局 RTL (Register Transfer Level) 記述の Verilog-HDL で設計しました。
-作り始めは、 Quartus を利用して RTL から合成、fitting、JTAG download までしようと考えましたが、 Quartus は MAX7000A のような古いデバイスはサポートしていませんでした。
-そこでレガシーデバイスに対応している MAX+plus II を利用しました。
-しかし、free edition の MAX+plus II では RTL を合成するライセンスがないです。
-そこで、他社の合成ツールを利用して RTL を EDIF (Electronic Design Interchange Format) に落し、 EDIF を MAX+plusII で fitting、JTAG download まで行ないました。
+
+当初、Quartus II を利用して RTL から合成、フィッティング、JTAG ダウンロードまでしようとしましたが、 Quartus II は MAX7000A のような古いデバイスはサポートしていませんでした。
+そこで、レガシーデバイスに対応している MAX+plus II を利用しました。
+フリー版の MAX+plus II では RTL を合成するライセンスがないです。
+そこで、他社の合成ツールを利用して RTL を EDIF (Electronic Design Interchange Format) に変換し、 EDIF を MAX+plusII でフィッティング、JTAG ダウンロードまで行ないました。
 
 # TD4 Specification
 Item                 | Value
@@ -22,6 +24,7 @@ Clock                | 10 MHz
 Logic cells          | 9/256 (3%) (チャタリング除去回路含む)
 
 # Block Diagram
+![Block Diagram](https://github.com/geodenx/td4/wiki/td4.png)
 
 # Instruction Set (opcode)
 * arithmetic  
@@ -38,9 +41,10 @@ IN_A 0x2, IN_B 0x6
 OUT_B 0x9, OUT_Im 0xB
 
 # Mother Board
- 手元に 3.3V で動作するクロックがなかったので、トグルスイッチを使って手動クロックを発生することにしました。
- プッシュスイッチだとチャタリング除去にアナログ素子 (R,C,74HC14?) あるいは、タイマ(クロック)が必要ですが、
- トグルスイッチだと2つのNANDゲートでチャタリング除去ができてマクロセルの少ないCPLDでは手頃です。
+手元に 3.3V で動作するクロックがなかったので、トグルスイッチを使って手動クロックを発生することにしました。  
+プッシュスイッチだとチャタリング除去にアナログ素子 (R,C,74HC14?) あるいは、タイマ(クロック)が必要ですが、
+トグルスイッチだと2つの NAND ゲートでチャタリング除去ができてマクロセルの少ない CPLD では手頃です。
+![Mother board schematic](https://github.com/geodenx/td4/wiki/td4.ce2.png)
 
 # Register Transfer Level (RTL)
 * td4/alu.v: ALU (Arithmetic Logic Unit)
@@ -55,13 +59,13 @@ OUT_B 0x9, OUT_Im 0xB
 
 # How to make
 ## license setup  
-MAX+plus IIのlicense setupを行ないます。
+MAX+plus II のライセンスセットアップを行ないます。
 ## import EDIF  
-RTLから合成ツールを用いてEDIFを生成し、*.edfと名付けます。
+RTLから合成ツールを用いてEDIFを生成し、*.edf と名付けます。
 MAX+plus IIの [File] - [Project] - [Name] で *.edf を選択します。
 ## assign device  
 MAX+plus II では、GUIでEPM725ATC100-10を選択できません。
-とりあえず、[Assign] - [Device]で、EPM7256AETC100-10を選択し、*.acfを編集します。
+とりあえず、[Assign] - [Device]で、EPM7256AETC100-10 を選択し、*.acf を編集します。
 ```
 CHIP *
 BEGIN
@@ -75,7 +79,7 @@ END;
 ## prefit  
 [MAX+plus II] - [Compile] compiler window で [Start]
 ## pin assign  
-[Assing] - [Pin/Location/Chip...] でNode Name, Pin, Pin Typeを設定するか、
+[Assing] - [Pin/Location/Chip...] で Node Name, Pin, Pin Type を設定するか、
 または、*.acf を直接編集します。
 ```
 CHIP *
@@ -98,9 +102,6 @@ ByteBlasterMV などをプリンタポートに接続します。
 [MAX+plus II] - [Programmer] で [Program]
 
 # References
-1. CQ出版 DesignWave 『VHDLで学ぶCPLD学習セット』解説書
-2. CQ出版 『トランジスタ技術』 2001年7月号-2002年1月号 連載 (上記解説書の元記事)
-3. CQ出版 『DesignWave』 2003年10月号
-4. 毎日コミュニケーションズ 『CPUの創り方』
-5. CQ出版 『DesignWave』 2003年1月号
-6. Altera MAX 7000 Programmable Logic Device Family Data Sheet
+1. 毎日コミュニケーションズ 『CPUの創り方』
+2. CQ出版 『DesignWave』 2003年1月号
+3. Altera MAX 7000 Programmable Logic Device Family Data Sheet
