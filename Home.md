@@ -1,6 +1,7 @@
 # Porting TD4 to CPLD
 毎日コミュニケーションズ『CPUの創り方』の中で製作される TD4 (Toriaezu Dousasurudakeno 4bit-CPU) を CPLD で実装しました。  
 CPLD は DesignWave 2003年1月号の付録である Altera EPM7256ATC100-10 を利用しました。
+![EPM7256A PCB](https://github.com/geodenx/td4/wiki/epm7256a.jpg)
 
 『CPUの創り方』では、汎用ロジック IC (74HC) を用いて TD4 を作っていきます。
 74 で作ると半田付けが面倒なので CPLD という選択をしました。
